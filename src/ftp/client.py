@@ -111,10 +111,12 @@ class FTPClient:
         return local_path
 
     def sync(self, remote_dir: str, local_dir: str) -> list[Path]:
-        """FTP에서 지원 파일 전체를 로컬로 동기화하고 경로 목록 반환."""
+        """FTP에서 신규 파일만 다운로드하고 전체 파일 경로 목록 반환."""
         remote_files = self.list_files(remote_dir)
-        downloaded: list[Path] = []
+        all_files: list[Path] = []
         for remote_path in remote_files:
-            local_path = self.download_file(remote_path, local_dir)
-            downloaded.append(local_path)
-        return downloaded
+            local_path = Path(local_dir) / Path(remote_path).name
+            if not local_path.exists():
+                local_path = self.download_file(remote_path, local_dir)
+            all_files.append(local_path)
+        return all_files
